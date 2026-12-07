@@ -83,11 +83,13 @@ td .tk{font-size:12px;padding:2px 7px}
 .chips span{font:700 12px ui-monospace,Menlo,monospace;padding:3px 8px;border-radius:7px;background:#14181d;border:1px solid var(--line)}
 .fine{color:var(--mut);font-size:12px;line-height:1.6;margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
 .fine a{color:#9ec5ff}
+.lnk{font-size:12.5px;word-break:break-all}.lnk a{color:#9ec5ff}.lnk button{background:#1c1c1c;color:#fff;border:1px solid #444;border-radius:8px;padding:4px 10px;margin-left:6px;font-size:12px}
 </style>
 
 <header class="top">
 <h1>Stock Watchlist Report</h1>
 <p>23 stocks grouped by what they do · prices are Friday Dec 4, 2026 close (markets closed since) · swipe the tabs ↔</p>
+<p class="lnk">Share this report: <a href="https://pardhucode9-cmyk.github.io/stock-watchlist/stock-watchlist/">pardhucode9-cmyk.github.io/stock-watchlist/stock-watchlist/</a> <button id="cp" type="button">Copy link</button></p>
 </header>
 <nav><div class="in" id="tabs"></div></nav>
 <main id="main"></main>
@@ -103,6 +105,7 @@ const CATS={
  space:{n:"Space & AI",c:"#90caf9",d:"Rockets, satellites and (since February) xAI under one roof."},
  pharma:{n:"Pharma & Healthcare",c:"#81c784",d:"Drug maker and drug distributor."},
  steady:{n:"Steady & Gold",c:"#ffcc80",d:"Slow-and-steady consumer and industrial names, plus a gold miner."},
+ all:{n:"All Details",c:"#ffffff"},
  gr:{n:"Growth Charts",c:"#ffffff"},
  sum:{n:"Summary",c:"#ffffff"}
 };
@@ -238,19 +241,20 @@ const pages={};
  const best=[...S].filter(s=>s.ytd!=null).sort((a,b)=>b.ytd-a.ytd)[0],worst=[...S].filter(s=>s.ytd!=null).sort((a,b)=>a.ytd-b.ytd)[0];
  let h=`<h2>Everything at a glance</h2><p class="sub">Price is the Friday Dec 4 close. All-time high is the highest closing price. Tap a tab above for each category page with what the company does and why to buy it.</p>
  <div class="kpis">
- <div class="kpi"><small>Stocks tracked</small><b>${S.length}</b><span>in ${Object.keys(CATS).length-3} categories</span></div>
+ <div class="kpi"><small>Stocks tracked</small><b>${S.length}</b><span>in ${Object.keys(CATS).length-4} categories</span></div>
  <div class="kpi"><small>25%+ below high</small><b class="dn">${dips}</b><span>the 'dip' group</span></div>
  <div class="kpi"><small>Within 6% of high</small><b class="up">${near}</b><span>the 'steady' group</span></div>
  <div class="kpi"><small>Best YTD</small><b class="up">${best.t} ${pct(best.ytd)}</b><span>Sandisk (split-adjusted)</span></div>
  <div class="kpi"><small>Worst YTD</small><b class="dn">${worst.t} ${pct(worst.ytd)}</b><span>vs Dec 31, 2025</span></div></div>
  <div class="tw"><table><thead><tr><th>Ticker</th><th>Category</th><th>Close</th><th>After-hrs</th><th>All-time high</th><th>vs high</th><th>YTD</th><th>1Y</th><th>2Y</th></tr></thead><tbody>`;
- const order=Object.keys(CATS).filter(k=>!["ov","gr","sum"].includes(k));
+ const order=Object.keys(CATS).filter(k=>!["ov","gr","sum","all"].includes(k));
  order.forEach(k=>S.filter(s=>s.c===k).forEach(s=>{h+=`<tr style="--acc:${CATS[k].c}"><td><span class="tk">${s.t}</span></td><td><span class="dot"></span>${CATS[k].n}</td><td>${usd(s.px)}</td><td class="${cl(s.ahp)}">${usd(s.ah)}</td><td>${usd(s.ath)}</td><td class="${cl(s.off)}">${pct(s.off)}</td><td class="${cl(s.ytd)}">${s.since!=null?"IPO "+pct(s.since):pct(s.ytd)}</td><td class="${cl(s.y1)}">${pct(s.y1)}</td><td class="${cl(s.y2)}">${pct(s.y2)}</td></tr>`}));
  pages.ov=h+`</tbody></table></div>`;
 })();
-Object.keys(CATS).filter(k=>!["ov","gr","sum"].includes(k)).forEach(k=>{
+Object.keys(CATS).filter(k=>!["ov","gr","sum","all"].includes(k)).forEach(k=>{
  pages[k]=`<h2 style="color:${CATS[k].c}">${CATS[k].n}</h2><p class="sub">${CATS[k].d}</p><div class="grid">${S.filter(s=>s.c===k).map(card).join("")}</div>`;
 });
+pages.all=`<h2>All details, every stock</h2><p class="sub">Price, after-hours, all-time high, YTD / 1Y / 2Y, what each company does, why to buy it and the data check, for all ${S.length} stocks in one place, grouped by category.</p>`+Object.keys(CATS).filter(k=>!["ov","gr","sum","all"].includes(k)).map(k=>`<h3 style="color:${CATS[k].c};margin:22px 0 8px">${CATS[k].n}</h3><div class="grid">${S.filter(s=>s.c===k).map(card).join("")}</div>`).join("");
 pages.gr=`<h2>Growth & distance from high</h2><p class="sub">Green = up, red = down. The thin line is zero. Sorted best to worst.</p>
 <div class="cols">${bars("ytd","Year to date (since Dec 31, 2025)","Sandisk's figure is split-adjusted. SpaceX is excluded (listed June 2026).")}
 ${bars("y1","1 year","Approximate for Snowflake and Sandisk.")}</div>
@@ -289,6 +293,7 @@ ${bars("off","Distance below all-time high","Longer red bar = deeper dip. Closin
  <li>Mixing both, rather than only dips, is the usual way beginners limit risk. Check each company's next earnings date before buying.</li></ul></div></div>
  <p class="fine">Educational summary only, not financial advice. Prices: Massive.com and StockAnalysis (Fri Dec 4, 2026 close and after-hours). All-time highs: CompaniesMarketCap (closing basis; IREN approximate from news reports). 2Y returns use year-end 2024 closes, and some are approximate. Market context: Reuters and Stocktwits (Dec 4). Sandisk split: MarketWatch via Morningstar. Tesla-SpaceX talks: CNBC via StockAnalysis (Dec 3).</p>`;
 })();
+$("#cp").onclick=()=>{const u="https://pardhucode9-cmyk.github.io/stock-watchlist/stock-watchlist/";const d=()=>{$("#cp").textContent="Copied"};if(navigator.clipboard)navigator.clipboard.writeText(u).then(d,()=>{});else d();};
 const tabs=$("#tabs"),main=$("#main");
 Object.keys(CATS).forEach(k=>{const b=document.createElement("button");b.textContent=CATS[k].n;b.style.setProperty("--c",CATS[k].c);b.dataset.k=k;b.onclick=()=>show(k);tabs.appendChild(b);});
 function show(k){
